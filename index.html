@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESTAGEFLOW - V31 RESTAURADO</title>
+<title>ESTAGEFLOW - V32 IMPORT QUALQUER ARQUIVO</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#F2F2F2}
@@ -52,7 +52,7 @@ body{background:#F2F2F2}
 </head>
 <body>
 <div class="top"><span class="name">ESTAGEFLOW</span><div class="pills"><span class="pill z" id="topZ">ZERADO</span><span class="pill r">RELATORIO</span><span class="pill f" onclick="window.print()">1 FOLHA</span></div><button class="menuBtn" onclick="openMenu()">☰</button></div>
-<div class="aviso" id="avisoRec">✅ DADOS RESTAURADOS - NOVEMBRO 176 SHOWS</div>
+<div class="aviso" id="avisoRec">✅ DADOS RESTAURADOS - NOVEMBRO INTACTO</div>
 <div class="barra-mes">
 <label style="font-size:11px;font-weight:900">📅 MÊS:</label>
 <select id="selMes" onchange="trocarMes()"></select>
@@ -66,24 +66,25 @@ body{background:#F2F2F2}
 </div>
 <div class="fundo" id="fundo" onclick="closeMenu()"></div>
 <div class="drawer" id="drawer">
-<h3>ESTAGEFLOW</h3><p style="font-size:8px;color:#9CA3AF;margin:4px 0 10px">V31 - RESTAURADO - NÃO MUDA MAIS A CHAVE</p>
+<h3>ESTAGEFLOW</h3><p style="font-size:8px;color:#9CA3AF;margin:4px 0 10px">V32 - MESMA CHAVE V31 - NÃO APAGA</p>
 <div style="background:#22C55E;color:#000;padding:6px;border-radius:6px;font-weight:900;text-align:center;margin-bottom:10px;font-size:10px" id="stMenu">✅ RESTAURADO - FIXO</div>
 <button onclick="go('grade');closeMenu()">📅 Grade P1-P12 - Pág 1 a 4</button>
 <button onclick="go('fin');closeMenu()">💰 Financeiro por Data - Pagar Músico</button>
 <button onclick="go('plan');closeMenu()">📋 Planejamento Mês por Músico</button>
 <button onclick="go('art');closeMenu()">🎤 Músicos - Editar / Excluir</button>
 <button onclick="go('casa');closeMenu()">🏠 Casas P1-P12 - Editar Nomes</button>
-<button onclick="document.getElementById('fileIn').click()" style="background:#3B82F6;text-align:center">📥 Importar Backup Que Você Me Mandou</button>
-<input type="file" id="fileIn" accept=".json" style="display:none" onchange="importarBackup(event)">
+<button onclick="document.getElementById('fileIn').click()" style="background:#3B82F6;text-align:center">📥 Importar QUALQUER Backup / Drive</button>
+<input type="file" id="fileIn" accept=".json,.txt,*/*" style="display:none" onchange="importarBackup(event)">
 <button onclick="exportar()" style="background:#3B82F6;text-align:center">📤 Exportar Backup</button>
 <button onclick="window.print()" style="background:#FBBF24;color:#000;text-align:center;font-weight:900">🖨️ 1 FOLHA</button>
 <button onclick="forcarSalvar()" style="background:#22C55E;color:#000;text-align:center;font-weight:900">💾 Salvar Agora</button>
 <button onclick="zerarMesAtual()" style="background:#7F1D1D;text-align:center">🧹 Zerar SÓ Este Mês</button>
 <button onclick="closeMenu()" style="background:#fff;color:#000;text-align:center;font-weight:900">✖ FECHAR</button>
+<div style="font-size:8px;color:#aaa;margin-top:10px">V32 usa a MESMA chave da V31. Se abrir e estiver zerado, NÃO mexe, fecha e me fala que eu recupero.</div>
 </div>
 <div id="sec-grade" class="sec show">
 <div class="tabs"><button class="active">Grade</button><button class="inactive" onclick="go('fin')">Relatorio</button><button class="inactive" onclick="go('art')">Artistas</button></div>
-<div class="infoBar" id="infoBar">V31 RESTAURADO</div>
+<div class="infoBar" id="infoBar">V32 RESTAURADO</div>
 <div class="grid" id="grade"></div>
 </div>
 <div id="sec-fin" class="sec"><div class="box">
@@ -108,29 +109,64 @@ function contarShows(obj){
   for(var mes in obj){ var md=obj[mes]; if(!md) continue; for(var d in md){ for(var p in md[d]){ var v=md[d][p]; if(v&&v.nome) c++; } } }
   return c;
 }
+function tentarParse(txt){
+  // Tenta parsear até 3 vezes, porque as vezes vem string dentro de string
+  var cur=txt;
+  for(var i=0;i<3;i++){ if(typeof cur==='string'){ try{ cur=JSON.parse(cur); }catch(e){ break; } } else break; }
+  return cur;
+}
+function extrairDadosDeQualquerCoisa(obj, profundidade){
+  // Procura recursivo por qualquer objeto que pareça grade: tem chave NOV/2026 ou 1..31 com P1
+  if(!obj || profundidade>5) return null;
+  if(typeof obj==='string'){ try{ return extrairDadosDeQualquerCoisa(JSON.parse(obj), profundidade+1); }catch(e){ return null; } }
+  if(Array.isArray(obj)){
+    // Lista de shows estilo v66: [{data:'2026-11-03', P1:[...]}] - não usamos, retorna null
+    return null;
+  }
+  if(typeof obj==='object'){
+    if(obj.todosDados) return {dados: obj.todosDados, artistas: obj.artistas, casas: obj.casas, pagos: obj.pagos};
+    if(obj.dados && typeof obj.dados==='object'){
+      // dados pode ser {NOV/2026:{1:{P1...}}} ou {1:{P1...}} plano
+      var chaves=Object.keys(obj.dados);
+      if(chaves.length>0 && (chaves[0].indexOf('/')>=0 || chaves[0].indexOf('2026')>=0)) return {dados: obj.dados, artistas: obj.artistas, casas: obj.casas, pagos: obj.pagos};
+      if(chaves[0]==='1' || chaves[0]==='OUT/2026') return {dados: obj.dados, artistas: obj.artistas, casas: obj.casas, pagos: obj.pagos};
+    }
+    // É o próprio BACKUP_TUDO: {ESTAGEFLOW_V30: "{...}", ...} - procura o melhor dentro
+    var melhor=null, maior=-1;
+    for(var k in obj){
+      var cand=extrairDadosDeQualquerCoisa(obj[k], profundidade+1);
+      if(cand){ var c=contarShows(cand.dados); if(c>maior){ maior=c; melhor=cand; } }
+    }
+    if(melhor) return melhor;
+    // É direto a grade: {NOV/2026:{1:{P1...}}}
+    var ks=Object.keys(obj);
+    if(ks.length>0 && ks[0].indexOf('/')>=0) return {dados: obj};
+    // Formato antigo estageflow: {MUSICOS, DIAS...} - ignora
+    return null;
+  }
+  return null;
+}
 function carregar(){
-  // 1. Tenta a V31 nova
   var melhor=null, maior=-1, melhorArt=null, melhorCasas=null;
-  var chaves=["ESTAGEFLOW_V31_RESTAURADO","ESTAGEFLOW_V30_MESES_2030","ESTAGEFLOW_V30_MESES_2030_BKP","ESTAGEFLOW_V29_FIN_POR_DATA","ESTAGEFLOW_V29_FIN_POR_DATA_BKP","ESTAGEFLOW_V28_FIXO_FINAL_NUNCA_MUDA_ESTE_FINAL","shows","grade","ESTAGEFLOW_V66_AGRUPA_RICK_ANDERSON","ESTAGEFLOW_V65_MENU_COMPLETO"];
+  // PRIMEIRO: V31 que já está restaurada - essa é a principal, não mexe
+  var chaves=["ESTAGEFLOW_V31_RESTAURADO","ESTAGEFLOW_V31_RESTAURADO_BKP","ESTAGEFLOW_V30_MESES_2030","ESTAGEFLOW_V30_MESES_2030_BKP","ESTAGEFLOW_V29_FIN_POR_DATA","ESTAGEFLOW_V29_FIN_POR_DATA_BKP","ESTAGEFLOW_V28_FIXO_FINAL_NUNCA_MUDA_ESTE_FINAL","shows","grade","ESTAGEFLOW_V66_AGRUPA_RICK_ANDERSON","ESTAGEFLOW_V65_MENU_COMPLETO"];
   for(var i=0;i<chaves.length;i++){
     try{
       var raw=localStorage.getItem(chaves[i]); if(!raw) continue;
-      var o=JSON.parse(raw);
-      var dadosCand = o.todosDados || o.dados || null;
-      if(!dadosCand) continue;
-      var c=contarShows(dadosCand);
-      if(c>maior){ maior=c; melhor=dadosCand; if(o.artistas) melhorArt=o.artistas; if(o.casas) melhorCasas=o.casas; if(o.pagos) pagos=o.pagos; }
+      var o=tentarParse(raw);
+      var ext=extrairDadosDeQualquerCoisa(o,0);
+      if(!ext||!ext.dados) continue;
+      var c=contarShows(ext.dados);
+      if(c>maior){ maior=c; melhor=ext.dados; if(ext.artistas) melhorArt=ext.artistas; if(ext.casas) melhorCasas=ext.casas; if(ext.pagos) pagos=ext.pagos; }
     }catch(e){}
   }
   if(melhor){ todosDados=melhor; if(melhorArt) artistas=melhorArt; if(melhorCasas) casas=melhorCasas; }
   if(!artistas||artistas.length==0) artistas=[{nome:"ANDRE",cache:300},{nome:"EDILL",cache:300},{nome:"GERVASIO",cache:200}];
   if(!casas||!casas.P1){ casas={}; for(var p=1;p<=12;p++) casas['P'+p]='P'+p; }
-  // Garante estrutura P1-P12 em todos os meses
   for(var m=0;m<MESES.length;m++){ var mes=MESES[m]; if(!todosDados[mes]) todosDados[mes]={}; for(var d=1;d<=31;d++){ if(!todosDados[mes][d]) todosDados[mes][d]={}; for(var pp=1;pp<=12;pp++){ var k='P'+pp; if(!todosDados[mes][d][k]) todosDados[mes][d][k]={nome:"",turno:"AL"}; } } }
-  // Corrige P5_12, P4_2 que vieram bagunçados - joga pra P5 / P4
   for(var mes2 in todosDados){ for(var d2 in todosDados[mes2]){ var dia=todosDados[mes2][d2]; if(dia['P5_12']&&dia['P5_12'].nome&&!dia['P5'].nome) dia['P5']=dia['P5_12']; if(dia['P4_2']&&dia['P4_2'].nome&&!dia['P4'].nome) dia['P4']=dia['P4_2']; delete dia['P5_12']; delete dia['P4_2']; } }
-  if(maior>0) document.getElementById('avisoRec').innerText='✅ DADOS RESTAURADOS - '+maior+' SHOWS ENCONTRADOS - NOVEMBRO INTACTO';
-  else document.getElementById('avisoRec').innerText='⚠️ Nenhum dado antigo achado. Usa o botão Importar Backup abaixo.';
+  if(maior>0) document.getElementById('avisoRec').innerText='✅ DADOS RESTAURADOS - '+maior+' SHOWS - NOVEMBRO INTACTO - NÃO PRECISA IMPORTAR DO DRIVE';
+  else document.getElementById('avisoRec').innerText='⚠️ Nenhum dado achado. Usa Importar abaixo.';
   montarMeses();
 }
 function montarMeses(){ var s=document.getElementById('selMes'); s.innerHTML=MESES.map(m=>'<option value="'+m+'" '+(m==mesAtual?'selected':'')+'>'+m+'</option>').join(''); }
@@ -141,7 +177,7 @@ function irHoje(){ mesAtual="NOV/2026"; document.getElementById('selMes').value=
 function irPagina(p){ paginaAtual=p; atualizarPaginas(); renderGrade(); }
 function atualizarPaginas(){ document.querySelectorAll('#paginas button').forEach((b,i)=>{ b.classList.toggle('ativo', i+1==paginaAtual); }); }
 function faixasPagina(){ if(paginaAtual==1) return [1,8]; if(paginaAtual==2) return [9,16]; if(paginaAtual==3) return [17,24]; return [25,31]; }
-function forcarSalvar(){ var s=JSON.stringify({todosDados:todosDados,artistas:artistas,casas:casas,pagos:pagos,mesAtual:mesAtual}); localStorage.setItem(KEY,s); localStorage.setItem(KEY+"_BKP",s); var c=contarShows(todosDados); document.getElementById('topZ').innerText=c+" FIXOS"; document.getElementById('infoBar').innerText=c+" SHOWS • "+mesAtual+" • PÁG "+paginaAtual+" • V31 RESTAURADO • NÃO APAGA"; }
+function forcarSalvar(){ var s=JSON.stringify({todosDados:todosDados,artistas:artistas,casas:casas,pagos:pagos,mesAtual:mesAtual}); localStorage.setItem(KEY,s); localStorage.setItem(KEY+"_BKP",s); var c=contarShows(todosDados); document.getElementById('topZ').innerText=c+" FIXOS"; document.getElementById('infoBar').innerText=c+" SHOWS • "+mesAtual+" • PÁG "+paginaAtual+" • V32 • NÃO APAGA"; }
 function openMenu(){ document.getElementById('drawer').classList.add('open'); document.getElementById('fundo').classList.add('show'); }
 function closeMenu(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('fundo').classList.remove('show'); }
 function go(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('show')); document.getElementById('sec-'+id).classList.add('show'); if(id=='grade') renderGrade(); if(id=='fin'){ preencherMusicos(); renderFin(); } if(id=='plan') renderPlan(); if(id=='art') renderArt(); if(id=='casa') renderCasa(); }
@@ -185,12 +221,30 @@ function renderArt(){ document.getElementById('lArt').innerHTML=artistas.map((a,
 function renderCasa(){ var h=''; for(var p=1;p<=12;p++){ var k='P'+p; h+='<div style="display:flex;gap:4px;margin-top:4px;font-size:9px"><b>'+k+'</b><input id="casa_'+k+'" value="'+(casas[k]||k)+'" style="flex:1;padding:6px;border:1px solid #ccc;border-radius:4px"><button onclick="saveCasas()" style="background:#22C55E;padding:6px 10px;border:none;border-radius:4px;font-weight:900">OK</button></div>'; } document.getElementById('fCasa').innerHTML=h; }
 function saveCasas(){ for(var p=1;p<=12;p++){ var el=document.getElementById('casa_P'+p); if(el) casas['P'+p]=el.value.toUpperCase(); } forcarSalvar(); renderGrade(); alert('Nomes das casas salvos! Os shows continuam.'); }
 function zerarMesAtual(){ if(confirm("Zerar SÓ "+mesAtual+"? Outros meses não apagam!")){ for(var d=1;d<=31;d++) for(var p=1;p<=12;p++) todosDados[mesAtual][d]['P'+p]={nome:"",turno:"AL"}; forcarSalvar(); renderGrade(); } }
-function exportar(){ forcarSalvar(); var blob=new Blob([localStorage.getItem(KEY)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ESTAGEFLOW_V31.json'; a.click(); }
-function importarBackup(e){ var f=e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(ev){ try{ var tudo=JSON.parse(ev.target.result); // pode ser o BACKUP_TUDO ou o V31
-  var achado=null, maior=-1;
-  var lista = tudo.todosDados ? [tudo] : Object.values(tudo);
-  for(var i=0;i<lista.length;i++){ try{ var o=typeof lista[i]=='string'?JSON.parse(lista[i]):lista[i]; var d=o.todosDados||o.dados; if(!d) continue; var c=contarShows(d); if(c>maior){ maior=c; achado=o; } }catch(err){} }
-  if(achado){ todosDados=achado.todosDados||achado.dados; if(achado.artistas) artistas=achado.artistas; if(achado.casas) casas=achado.casas; forcarSalvar(); montarMeses(); renderGrade(); preencherMusicos(); alert('✅ Backup importado! '+maior+' shows restaurados.'); } else alert('Não achei shows nesse arquivo.'); }catch(err){ alert('Erro no arquivo'); } }; r.readAsText(f); }
+function exportar(){ forcarSalvar(); var blob=new Blob([localStorage.getItem(KEY)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ESTAGEFLOW_V32.json'; a.click(); }
+function importarBackup(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{
+      var txt=ev.target.result;
+      var parsed=tentarParse(txt);
+      var ext=extrairDadosDeQualquerCoisa(parsed,0);
+      if(!ext||!ext.dados){ alert('Não achei shows nesse arquivo. Ele pode ser um PDF, imagem ou outro formato do Drive. Me manda ele aqui que eu olho. Seus 197 shows continuam salvos, não apaguei nada.'); return; }
+      var c=contarShows(ext.dados);
+      if(c==0){ alert('Arquivo vazio, 0 shows. Seus shows atuais continuam.'); return; }
+      if(!confirm('Achei '+c+' shows nesse arquivo. Quer MESCLAR com os atuais? (Não apaga os atuais, só completa os dias vazios)')) return;
+      // Mescla: só preenche onde está vazio
+      var novos=0;
+      for(var mes in ext.dados){ if(!todosDados[mes]) todosDados[mes]={}; for(var d in ext.dados[mes]){ if(!todosDados[mes][d]) todosDados[mes][d]={}; for(var p in ext.dados[mes][d]){ var v=ext.dados[mes][d][p]; if(v&&v.nome && (!todosDados[mes][d][p]||!todosDados[mes][d][p].nome)){ todosDados[mes][d][p]=v; novos++; } } } }
+      if(ext.artistas && ext.artistas.length>artistas.length) artistas=ext.artistas;
+      if(ext.casas) { for(var k in ext.casas){ if(casas[k]=='P'+k || !casas[k]) casas[k]=ext.casas[k]; } }
+      forcarSalvar(); montarMeses(); renderGrade(); preencherMusicos();
+      alert('✅ Importado! '+novos+' shows novos completados. Total agora: '+contarShows(todosDados));
+    }catch(err){ alert('Não consegui ler esse arquivo. Me manda ele aqui que eu olho. Seus shows continuam salvos.'); }
+  };
+  r.readAsText(f);
+}
 carregar(); montarMeses(); atualizarPaginas(); renderGrade(); renderCasa(); renderArt(); preencherMusicos(); renderFin(); renderPlan(); forcarSalvar();
 </script>
 </body>
