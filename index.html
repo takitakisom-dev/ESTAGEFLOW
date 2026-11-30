@@ -104,6 +104,7 @@ select.turno.alja{background:#00e676}
 <div class="drawer-head"><div class="avatar">👤</div><div><b>Admin</b><span>admin@estageflow</span></div></div>
 <button class="item" onclick="clicou('grade')"><span class="ic">🗓️</span>Grade P1-P12</button>
 <button class="item" onclick="clicou('filtro')"><span class="ic">🔽</span>Filtro ANDRE</button>
+<button class="item" onclick="clicou('pagamento')"><span class="ic">💰</span>Filtro Pagamento Dia Tal a Dia Tal</button>
 <button class="item" onclick="clicou('rel')"><span class="ic">📊</span>Relatorio Financeiro Por Mes</button>
 <button class="item" onclick="clicou('total')"><span class="ic">📊</span>Relatorio TOTAL Todos Meses</button>
 <button class="item" onclick="clicou('simples')"><span class="ic">👤🎵</span>RELATORIO SIMPLES TODOS POR MUSICO</button>
@@ -144,6 +145,20 @@ select.turno.alja{background:#00e676}
 <div class="resultado" id="resFiltro"></div>
 </div>
 </div>
+
+<div class="tela" id="telaPagamento">
+<div class="tela-top"><button class="btn-voltar" onclick="fecharTela('telaPagamento')">← VOLTAR</button><b>💰 Pagamento Dia Tal a Dia Tal</b></div>
+<div class="tela-box">
+<label>Escolha o musico</label><select class="grande" id="selPagamento"></select>
+<label>Do dia:</label><div class="datas"><input type="date" id="pagIni" value="2026-12-01"><input type="date" id="pagFim" value="2026-12-15"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><button class="btn-cinza" style="margin-top:0" onclick="setPagPeriodo('2026-12-01','2026-12-15')">01 a 15</button><button class="btn-cinza" style="margin-top:0" onclick="setPagPeriodo('2026-12-16','2026-12-31')">16 a 31</button><button class="btn-cinza" style="margin-top:0" onclick="setPagPeriodo('2026-12-01','2026-12-31')">Mês todo</button></div>
+<button class="btn-verde" onclick="filtrarPagamento()">💰 VER PAGAMENTO - Dia tal a Dia tal</button>
+<button class="btn-preto" onclick="copiarPagamentoWhats()">📋 COPIAR PRA WHATSAPP</button>
+<button class="btn-cinza" onclick="imprimirResultado('resPagamento','PAGAMENTO POR PERIODO')">🖨️ Imprimir Pagamento</button>
+<div class="resultado" id="resPagamento"></div>
+</div>
+</div>
+
 <div class="tela" id="telaRel">
 <div class="tela-top"><button class="btn-voltar" onclick="fecharTela('telaRel')">← VOLTAR</button><b>📊 Relatorio Por Mes</b><div class="col-botoes"><button onclick="setColunas(1)">1</button><button onclick="setColunas(2)">2</button><button onclick="setColunas(3)">3</button><button onclick="setColunas(4)">4</button></div></div>
 <div class="tela-box">
@@ -204,7 +219,6 @@ function autoSalvar(){try{localStorage.setItem('estageflow',JSON.stringify({MUSI
 function qtdTurnos(turno){if(turno==="AL/JA")return 2;return 1;}
 function valorShow(nome,turno){var c=CACHES[nome]||350;return c*qtdTurnos(turno);}
 function textoTurno(turno,cache){if(turno==="AL")return "ALMOCO R$ "+cache;if(turno==="JA")return "JANTA R$ "+cache;return "ALMOCO R$ "+cache+" + JANTA R$ "+cache+" = R$ "+(cache*2);}
-// IMPRIMIR - FUNCIONA EM TODOS OS RELATORIOS
 function abrirImpressao(titulo,conteudoHtml){
 var hoje=new Date();var dataHoje=hoje.toLocaleDateString('pt-BR')+" "+hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 var w=window.open('','_blank');
@@ -245,13 +259,13 @@ function trocarMes(){MES_ATUAL=document.getElementById('selMesGrade').value;auto
 function criarMesSelecionado(){var v=document.getElementById('selMesGrade').value;var partes=v.split('-');var ano=Number(partes[0]);var mes=Number(partes[1]);var novos=criarDiasDoMes(ano,mes);for(var i=0;i<novos.length;i++){DIAS.push(novos[i]);}DIAS.sort(function(a,b){return a[0]<b[0]?-1:1;});MES_ATUAL=v;autoSalvar();montarSeletorMeses();render();if(novos.length===0){alert('Esse mês já estava criado. Nada foi apagado.');}else{alert(nomeMes(mes)+'/'+ano+' criado com '+novos.length+' dias!');}}
 function fecharTela(id){document.getElementById(id).classList.remove('show');render();}
 function abrirTela(id){document.getElementById('abre-menu').checked=false;document.getElementById(id).classList.add('show');}
-function renderListaMusicos(){var html='';for(var i=0;i<MUSICOS.length;i++){var n=MUSICOS[i];var c=CACHES[n]||350;html+='<div class="musico-linha"><span class="nome">'+n+'</span><span style="font-size:12px;color:#888">R$</span><input class="cache" type="number" id="cache-'+i+'" value="'+c+'"><button class="btn-mini salvar" onclick="salvarCacheTela('+i+')">SALVAR</button><button class="btn-mini excluir" onclick="excluirMusico('+i+')">X</button></div>';}document.getElementById('listaMusicos').innerHTML=html;document.getElementById('totalMusicos').innerText=MUSICOS.length+' músicos';var sel=document.getElementById('selRenomear');sel.innerHTML='<option value="">-- ESCOLHA --</option>';for(var j=0;j<MUSICOS.length;j++){var o=document.createElement('option');o.text=MUSICOS[j];o.value=MUSICOS[j];sel.appendChild(o);}var ids=['selFiltro','selRel','selPlan'];for(var k=0;k<ids.length;k++){var e=document.getElementById(ids[k]);if(!e)continue;var atual=e.value;e.innerHTML='<option value="">-- ESCOLHA O MUSICO --</option>';for(var m=0;m<MUSICOS.length;m++){var oo=document.createElement('option');oo.text=MUSICOS[m];e.appendChild(oo);}e.value=atual;}aplicarColunas();}
+function renderListaMusicos(){var html='';for(var i=0;i<MUSICOS.length;i++){var n=MUSICOS[i];var c=CACHES[n]||350;html+='<div class="musico-linha"><span class="nome">'+n+'</span><span style="font-size:12px;color:#888">R$</span><input class="cache" type="number" id="cache-'+i+'" value="'+c+'"><button class="btn-mini salvar" onclick="salvarCacheTela('+i+')">SALVAR</button><button class="btn-mini excluir" onclick="excluirMusico('+i+')">X</button></div>';}document.getElementById('listaMusicos').innerHTML=html;document.getElementById('totalMusicos').innerText=MUSICOS.length+' músicos';var sel=document.getElementById('selRenomear');sel.innerHTML='<option value="">-- ESCOLHA --</option>';for(var j=0;j<MUSICOS.length;j++){var o=document.createElement('option');o.text=MUSICOS[j];o.value=MUSICOS[j];sel.appendChild(o);}var ids=['selFiltro','selRel','selPlan','selPagamento'];for(var k=0;k<ids.length;k++){var e=document.getElementById(ids[k]);if(!e)continue;var atual=e.value;e.innerHTML='<option value="">-- ESCOLHA O MUSICO --</option>';for(var m=0;m<MUSICOS.length;m++){var oo=document.createElement('option');oo.text=MUSICOS[m];e.appendChild(oo);}e.value=atual;}aplicarColunas();}
 function salvarCacheTela(i){var n=MUSICOS[i];var v=Number(document.getElementById('cache-'+i).value||350);CACHES[n]=v;autoSalvar();atualizarTopo();render();alert(n+' agora é R$ '+v+' por show. AL/JA = R$ '+(v*2)+'. O topo já atualizou!');}
 function adicionarMusicoTela(){var n=document.getElementById('novoNome').value.trim().toUpperCase();var v=Number(document.getElementById('novoCache').value||350);if(!n){alert('Digite o nome!');return;}if(MUSICOS.indexOf(n)!==-1){alert(n+' já existe!');return;}MUSICOS.push(n);CACHES[n]=v;document.getElementById('novoNome').value='';document.getElementById('novoCache').value='350';autoSalvar();atualizarTopo();renderListaMusicos();alert(n+' cadastrado R$ '+v+' por show');}
 function excluirMusico(i){var n=MUSICOS[i];if(!confirm('Excluir '+n+' ?'))return;MUSICOS.splice(i,1);delete CACHES[n];autoSalvar();atualizarTopo();renderListaMusicos();}
 function renomearMusico(){var antigo=document.getElementById('selRenomear').value;var novo=document.getElementById('novoNomeRenomear').value.trim().toUpperCase();if(!antigo){alert('Escolha o músico!');return;}if(!novo){alert('Digite o novo nome!');return;}if(MUSICOS.indexOf(novo)!==-1){alert('Já existe!');return;}var cacheAntigo=CACHES[antigo]||350;for(var i=0;i<MUSICOS.length;i++){if(MUSICOS[i]===antigo)MUSICOS[i]=novo;}CACHES[novo]=cacheAntigo;delete CACHES[antigo];for(var di=0;di<DIAS.length;di++){for(var ri=0;ri<DIAS[di][2].length;ri++){if(DIAS[di][2][ri][1]===antigo)DIAS[di][2][ri][1]=novo;}}document.getElementById('novoNomeRenomear').value='';autoSalvar();atualizarTopo();renderListaMusicos();alert(antigo+' agora é '+novo);}
 function fechaMenu(){document.getElementById('abre-menu').checked=false;}
-function clicou(q){fechaMenu();if(q==='fechar'){return;}if(q==='grade'){document.getElementById('resGeral').style.display='none';document.getElementById('wrapResGeral').style.display='none';render();window.scrollTo({top:0,behavior:'smooth'});return;}if(q==='filtro'){renderListaMusicos();abrirTela('telaFiltro');return;}if(q==='rel'){abrirTela('telaRel');return;}if(q==='plan'){abrirTela('telaPlan');return;}if(q==='musicos'){renderListaMusicos();abrirTela('telaMusicos');return;}if(q==='total'){fazTotal();return;}if(q==='simples'){fazSimples();return;}if(q==='plangeral'){fazPlanGeral();return;}if(q==='casas'){fazCasas();return;}if(q==='folha30'){fazFolha30();return;}if(q==='folha7'){fazFolha7();return;}if(q==='salvar'){salvarFixo();return;}if(q==='exp'){exportarBackup();return;}if(q==='imp'){importarBackup();return;}}
+function clicou(q){fechaMenu();if(q==='fechar'){return;}if(q==='grade'){document.getElementById('resGeral').style.display='none';document.getElementById('wrapResGeral').style.display='none';render();window.scrollTo({top:0,behavior:'smooth'});return;}if(q==='filtro'){renderListaMusicos();abrirTela('telaFiltro');return;}if(q==='pagamento'){renderListaMusicos();abrirTela('telaPagamento');return;}if(q==='rel'){abrirTela('telaRel');return;}if(q==='plan'){abrirTela('telaPlan');return;}if(q==='musicos'){renderListaMusicos();abrirTela('telaMusicos');return;}if(q==='total'){fazTotal();return;}if(q==='simples'){fazSimples();return;}if(q==='plangeral'){fazPlanGeral();return;}if(q==='casas'){fazCasas();return;}if(q==='folha30'){fazFolha30();return;}if(q==='folha7'){fazFolha7();return;}if(q==='salvar'){salvarFixo();return;}if(q==='exp'){exportarBackup();return;}if(q==='imp'){importarBackup();return;}}
 function turnoNome(t){if(t==='AL')return 'ALMOCO';if(t==='JA')return 'JANTA';return 'ALMOCO + JANTA';}
 function fmtBR(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
 function filtrarMusico(){
@@ -261,6 +275,23 @@ var cache=CACHES[nome]||350;var lista=[];var total=0;var qtdAl=0;var qtdJa=0;
 for(var di=0;di<DIAS.length;di++){var d=DIAS[di];if(ini&&d[0]<ini)continue;if(fim&&d[0]>fim)continue;var porDia=[];var totalDia=0;for(var ri=0;ri<d[2].length;ri++){var r=d[2][ri];if(r[1]===nome){var v=valorShow(nome,r[2]);total+=v;totalDia+=v;if(r[2]==="AL"){qtdAl++;}else if(r[2]==="JA"){qtdJa++;}else{qtdAl++;qtdJa++;}porDia.push(r[0]+' '+textoTurno(r[2],cache));}}if(porDia.length>0){lista.push(fmtBR(d[0])+' - '+porDia.join(' | ')+' => TOTAL DO DIA (só '+nome+') R$ '+totalDia.toLocaleString('pt-BR'));}}
 var el=document.getElementById('resFiltro');el.style.display='block';
 el.innerText=nome+'\nCache por show: R$ '+cache+'\nAlmocos: '+qtdAl+'\nJantas: '+qtdJa+'\nTOTAL GERAL '+nome+': R$ '+total.toLocaleString('pt-BR')+'\nPeriodo: '+fmtBR(ini)+' ate '+fmtBR(fim)+'\n\n'+(lista.join('\n')||'Nenhuma data');
+}
+// NOVO - FILTRO PAGAMENTO DIA TAL A DIA TAL
+var _ultimoPagamento='';
+function setPagPeriodo(ini,fim){document.getElementById('pagIni').value=ini;document.getElementById('pagFim').value=fim;filtrarPagamento();}
+function filtrarPagamento(){
+var nome=document.getElementById('selPagamento').value;if(!nome){alert('Escolha o musico!');return;}
+var ini=document.getElementById('pagIni').value;var fim=document.getElementById('pagFim').value;
+if(!ini||!fim){alert('Escolha do dia e até o dia!');return;}
+var cache=CACHES[nome]||350;var lista=[];var total=0;var qtdAl=0;var qtdJa=0;var qtdShows=0;
+for(var di=0;di<DIAS.length;di++){var d=DIAS[di];if(d[0]<ini||d[0]>fim)continue;for(var ri=0;ri<d[2].length;ri++){var r=d[2][ri];if(r[1]!==nome)continue;var v=valorShow(nome,r[2]);total+=v;qtdShows+=qtdTurnos(r[2]);if(r[2]==="AL"){qtdAl++;}else if(r[2]==="JA"){qtdJa++;}else{qtdAl++;qtdJa++;}lista.push(fmtBR(d[0])+' - '+r[0]+' '+r[2]+' - R$ '+v.toLocaleString('pt-BR'));}}
+var txt='💰 PAGAMENTO - '+nome+'\nPeriodo: '+fmtBR(ini)+' até '+fmtBR(fim)+'\nCache por show: R$ '+cache+'\nAlmoços: '+qtdAl+'\nJantas: '+qtdJa+'\nTotal shows (AL+JA): '+qtdShows+'\nTOTAL A PAGAR: R$ '+total.toLocaleString('pt-BR')+'\n\n'+(lista.join('\n')||'Nenhum show nesse período');
+var el=document.getElementById('resPagamento');el.style.display='block';el.innerText=txt;_ultimoPagamento=txt;
+}
+function copiarPagamentoWhats(){
+if(!_ultimoPagamento){alert('Primeiro aperte VER PAGAMENTO!');return;}
+var txt='💰 *ESTAGEFLOW - PAGAMENTO*\n'+_ultimoPagamento;
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert('Copiado! Cola no WhatsApp.');});}else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('Copiado! Cola no WhatsApp.');}
 }
 function filtrarDiaTodos(){
 var ini=document.getElementById('dataIni').value;var fim=document.getElementById('dataFim').value;
