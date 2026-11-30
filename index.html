@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESTAGEFLOW</title>
+<title>ESTAGEFLOW - OFFLINE</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#e9e9e9;font-size:14px}
@@ -93,12 +93,15 @@ select.turno.alja{background:#00e676}
 .lista-colunas.col-3{grid-template-columns:1fr 1fr 1fr}
 .lista-colunas.col-4{grid-template-columns:1fr 1fr 1fr 1fr}
 @media (max-width:700px){.lista-colunas{grid-template-columns:1fr!important}}
+.offline-bar{background:#111;color:#fff;text-align:center;font-size:11px;font-weight:800;padding:5px}
+.offline-bar.off{background:#ff2d2d}
 </style>
 </head>
 <body>
 <div id="salvo">SALVO ✓</div>
 <input type="checkbox" id="abre-menu">
 <div class="top"><b>ESTAGEFLOW</b><div class="badge-f"><b id="badgeFixos">0</b><span id="badgeFixosLabel">SHOWS NO MÊS</span></div><div class="badge-v" id="badgeValor">R$ 0</div><label for="abre-menu" class="btn-menu">☰</label></div>
+<div class="offline-bar" id="offlineBar">🟢 ONLINE - Salvo no PC</div>
 <label for="abre-menu" class="overlay"></label>
 <div class="drawer">
 <div class="drawer-head"><div class="avatar">👤</div><div><b>Admin</b><span>admin@estageflow</span></div></div>
@@ -118,7 +121,7 @@ select.turno.alja{background:#00e676}
 <button class="item" onclick="clicou('exp')"><span class="ic">⬇️</span>Exportar Backup</button>
 <button class="item" onclick="clicou('imp')"><span class="ic">⬆️</span>Importar Backup</button>
 <button class="item" onclick="clicou('fechar')"><span class="ic">🚪</span>FECHAR</button>
-<div class="rodape">ESTAGEFLOW</div>
+<div class="rodape">ESTAGEFLOW - FUNCIONA OFFLINE</div>
 </div>
 
 <div class="barra-mes">
@@ -128,7 +131,7 @@ select.turno.alja{background:#00e676}
 <button class="btn-imprimir" onclick="imprimirGrade()">🖨️ Imprimir Grade</button>
 </div>
 <div style="padding:0 8px;font-size:12px;color:#888" id="infoMes"></div>
-<div style="padding:0 8px;font-size:11px;color:#555">💡 Aperte <b>÷</b> num AL/JA pra dividir em AL + JA e trocar o músico da janta. Aperte <b>+</b> pra duplicar o P.</div>
+<div style="padding:0 8px;font-size:11px;color:#555">💡 OFFLINE: Este arquivo funciona sem internet. Salve na Área de Trabalho da máquina Taki. Aperte <b>÷</b> num AL/JA pra dividir em AL + JA. Aperte <b>+</b> pra duplicar o P.</div>
 <div class="resultado" id="resGeral" style="margin:8px"></div>
 <div id="wrapResGeral" style="display:none;margin:0 8px 8px"><button class="btn-cinza" onclick="imprimirResultado('resGeral','RELATORIO GERAL')">🖨️ Imprimir Este Relatório</button></div>
 <div class="grid col-2" id="grid"></div>
@@ -188,6 +191,9 @@ select.turno.alja{background:#00e676}
 
 <input type="file" id="fileImp" style="display:none" onchange="lerBackup(this)">
 <script>
+// OFFLINE - NENHUM ARQUIVO EXTERNO, TUDO DENTRO DESTE HTML - FUNCIONA SEM INTERNET NA MAQUINA TAKI
+function atualizarOffline(){var b=document.getElementById('offlineBar');if(!b)return;if(navigator.onLine){b.className='offline-bar';b.innerText='🟢 ONLINE - Salvo no PC - Funciona offline também';}else{b.className='offline-bar off';b.innerText='🔴 OFFLINE - FUNCIONANDO SEM INTERNET - Seus dados estão salvos neste PC';}}
+window.addEventListener('online',atualizarOffline);window.addEventListener('offline',atualizarOffline);atualizarOffline();
 var MUSICOS=["ISRAEL","YGOR","LUCIANO","ANDRE","ANDERSON VAT 60 SOLO","ROBSON SOLO","RICK SOLO","PAOLI","DOUGLAS","EDILL","VAT 60","MARTIN","GERVASIO"];
 var CACHES={}; for(var i=0;i<MUSICOS.length;i++){CACHES[MUSICOS[i]]=350;}
 CACHES["ANDRE"]=300; CACHES["EDILL"]=350; CACHES["YGOR"]=350; CACHES["GERVASIO"]=300;
@@ -276,7 +282,6 @@ for(var di=0;di<DIAS.length;di++){var d=DIAS[di];if(ini&&d[0]<ini)continue;if(fi
 var el=document.getElementById('resFiltro');el.style.display='block';
 el.innerText=nome+'\nCache por show: R$ '+cache+'\nAlmocos: '+qtdAl+'\nJantas: '+qtdJa+'\nTOTAL GERAL '+nome+': R$ '+total.toLocaleString('pt-BR')+'\nPeriodo: '+fmtBR(ini)+' ate '+fmtBR(fim)+'\n\n'+(lista.join('\n')||'Nenhuma data');
 }
-// NOVO - FILTRO PAGAMENTO DIA TAL A DIA TAL
 var _ultimoPagamento='';
 function setPagPeriodo(ini,fim){document.getElementById('pagIni').value=ini;document.getElementById('pagFim').value=fim;filtrarPagamento();}
 function filtrarPagamento(){
