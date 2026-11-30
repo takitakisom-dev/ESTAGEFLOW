@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESTAGEFLOW - V33 FINAL TRAVADA - 4 COLUNAS</title>
+<title>ESTAGEFLOW - V34 FINAL - DEZEMBRO DENTRO</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#F2F2F2}
@@ -53,7 +53,7 @@ body{background:#F2F2F2}
 </head>
 <body>
 <div class="top"><span class="name">ESTAGEFLOW</span><div class="pills"><span class="pill z" id="topZ">ZERADO</span><span class="pill r">RELATORIO</span><span class="pill f" onclick="window.print()">1 FOLHA</span></div><button class="menuBtn" onclick="openMenu()">☰</button></div>
-<div class="aviso" id="avisoRec">✅ V33 FINAL - 4 COLUNAS - TRAVADA - NÃO MUDA MAIS</div>
+<div class="aviso" id="avisoRec">✅ V34 FINAL - DEZEMBRO JÁ DENTRO - 4 COLUNAS</div>
 <div class="barra-mes">
 <label style="font-size:11px;font-weight:900">📅 MÊS:</label>
 <select id="selMes" onchange="trocarMes()"></select>
@@ -67,14 +67,15 @@ body{background:#F2F2F2}
 </div>
 <div class="fundo" id="fundo" onclick="closeMenu()"></div>
 <div class="drawer" id="drawer">
-<h3>ESTAGEFLOW</h3><p style="font-size:8px;color:#9CA3AF;margin:4px 0 10px">V33 FINAL - 4 COLUNAS - TRAVADA</p>
-<div style="background:#22C55E;color:#000;padding:6px;border-radius:6px;font-weight:900;text-align:center;margin-bottom:10px;font-size:10px" id="stMenu">✅ FINAL - NÃO MUDA MAIS</div>
+<h3>ESTAGEFLOW</h3><p style="font-size:8px;color:#9CA3AF;margin:4px 0 10px">V34 FINAL - DEZEMBRO DENTRO - 4 COLUNAS</p>
+<div style="background:#22C55E;color:#000;padding:6px;border-radius:6px;font-weight:900;text-align:center;margin-bottom:10px;font-size:10px" id="stMenu">✅ DEZEMBRO DENTRO</div>
 <button onclick="go('grade');closeMenu()">📅 Grade P1-P12 - 4 Colunas - Pág 1 a 4</button>
 <button onclick="go('fin');closeMenu()">💰 Financeiro por Data - Pagar Músico</button>
 <button onclick="go('plan');closeMenu()">📋 Planejamento Mês por Músico</button>
 <button onclick="go('art');closeMenu()">🎤 Músicos - Editar / Excluir</button>
 <button onclick="go('casa');closeMenu()">🏠 Casas P1-P12 - Editar Nomes</button>
-<button onclick="document.getElementById('fileIn').click()" style="background:#22C55E;color:#000;text-align:center;font-weight:900">📥 IMPORTAR BKPRSTAGE / DRIVE - Dezembro Volta</button>
+<button onclick="restaurarBackup()" style="background:#22C55E;color:#000;text-align:center;font-weight:900">♻️ RESTAURAR DEZEMBRO DO BACKUP - Se sumir, aperta aqui</button>
+<button onclick="document.getElementById('fileIn').click()" style="background:#1F1F1F;text-align:center">📥 Importar outro arquivo</button>
 <input type="file" id="fileIn" accept=".json,.txt,*/*" style="display:none" onchange="importarBackup(event)">
 <button onclick="exportar()" style="background:#3B82F6;text-align:center">📤 Exportar Backup</button>
 <button onclick="window.print()" style="background:#FBBF24;color:#000;text-align:center;font-weight:900">🖨️ 1 FOLHA</button>
@@ -84,7 +85,7 @@ body{background:#F2F2F2}
 </div>
 <div id="sec-grade" class="sec show">
 <div class="tabs"><button class="active">Grade</button><button class="inactive" onclick="go('fin')">Relatorio</button><button class="inactive" onclick="go('art')">Artistas</button></div>
-<div class="infoBar" id="infoBar">V33 FINAL - 4 COLUNAS</div>
+<div class="infoBar" id="infoBar">V34 FINAL - 4 COLUNAS</div>
 <div class="grid" id="grade"></div>
 </div>
 <div id="sec-fin" class="sec"><div class="box">
@@ -100,6 +101,48 @@ body{background:#F2F2F2}
 <div id="sec-art" class="sec"><div class="box"><h3>🎤 Músicos</h3><div style="display:flex;gap:4px"><input id="nArt" placeholder="NOME" style="flex:1;padding:6px;border-radius:5px;border:1px solid #ccc;font-weight:800;text-transform:uppercase;font-size:9px"><input id="cArt" type="number" placeholder="R$" style="width:60px;padding:6px;border-radius:5px"><button onclick="addArt()" style="padding:6px 10px;background:#FBBF24;border:none;border-radius:5px;font-weight:900">ADD</button></div><div id="lArt" style="margin-top:6px"></div></div></div>
 <div id="sec-casa" class="sec"><div class="box"><h3>🏠 Casas P1-P12</h3><div id="fCasa"></div></div></div>
 <script>
+// ===== BACKUP EMBUTIDO - BKPRSTAGE - 206 SHOWS - 23/11 A 31/12 =====
+var BACKUP={MUSICOS:["ANDRE","ANDERSON","EDILL","LUCIANO","PAOLLI","RICK","ROBSON","YGOR","ISRAEL","MARTIN","DOUGLAS","GERVASIO","RICK DUO","RICK TRIO","ROBSON DUO","VAT 60 TRIO","VAT 60 DUO","DUO CLASSIC ROCK","FELIPE DUO"],CACHES:{ANDRE:300,ANDERSON:300,EDILL:300,LUCIANO:300,PAOLLI:300,RICK:300,ROBSON:300,YGOR:300,ISRAEL:300,MARTIN:300,DOUGLAS:300,GERVASIO:300,"RICK DUO":400,"RICK TRIO":450,"ROBSON DUO":400,"VAT 60 TRIO":450,"VAT 60 DUO":400,"DUO CLASSIC ROCK":450,"FELIPE DUO":400},DIAS:[
+["2026-11-23","23/11 - SEG",[["P1:","ISRAEL","JA"],["P2:","YGOR","AL"],["P3:","LUCIANO","JA"],["P4:","ANDRE","AL"],["P5:","ANDERSON VAT 60 SOLO","JA"],["P6:","ROBSON SOLO","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-24","24/11 - TER",[["P1:","RICK SOLO","JA"],["P2:","PAOLI","AL"],["P3:","DOUGLAS","JA"],["P4:","EDILL","AL"],["P5:","ISRAEL","JA"],["P6:","YGOR","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-25","25/11 - QUA",[["P1:","DOUGLAS","JA"],["P2:","ANDRE","JA"],["P3:","RICK SOLO","JA"],["P4:","ROBSON SOLO","JA"],["P5:","EDILL","JA"],["P6:","ESCOLHA","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-26","26/11 - QUI",[["P1:","DOUGLAS","JA"],["P2:","EDILL","AL"],["P3:","ISRAEL","JA"],["P4:","YGOR","AL"],["P5:","LUCIANO","JA"],["P6:","ANDRE","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-27","27/11 - SEX",[["P1:","YGOR","JA"],["P2:","EDILL","JA"],["P3:","ANDRE","JA"],["P4:","LUCIANO","JA"],["P5:","VAT 60","JA"],["P6:","ESCOLHA","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-28","28/11 - SAB",[["P1:","EDILL","AL/JA"],["P2:","YGOR","AL/JA"],["P3:","LUCIANO","AL"],["P4:","PAOLI","JA"],["P5:","VAT 60","AL/JA"],["P6:","RICK SOLO","AL/JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-29","29/11 - DOM",[["P1:","LUCIANO","AL/JA"],["P2:","YGOR","AL/JA"],["P3:","ANDRE","AL/JA"],["P4:","VAT 60","AL/JA"],["P5:","EDILL","AL/JA"],["P6:","ISRAEL","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-11-30","30/11 - SEG",[["P1:","PAOLI","JA"],["P2:","DOUGLAS","JA"],["P3:","ANDERSON VAT 60 SOLO","JA"],["P4:","ANDRE","JA"],["P5:","MARTIN","JA"],["P6:","ESCOLHA","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-01","01/12 - TER",[["P1:","EDILL","JA"],["P2:","LUCIANO","AL"],["P3:","ROBSON","JA"],["P4:","ANDRE","JA"],["P5:","RICK","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-02","02/12 - QUA",[["P1:","ROBSON","JA"],["P2:","ANDRE","AL"],["P3:","ANDERSON","JA"],["P4:","DUO CLASSIC ROCK","JA"],["P5:","EDILL","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-03","03/12 - QUI",[["P1:","LUCIANO","JA"],["P2:","EDILL","AL"],["P3:","RICK","JA"],["P4:","ANDRE","JA"],["P5:","DUO CLASSIC ROCK","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-04","04/12 - SEX",[["P1:","DUO CLASSIC ROCK","JA"],["P2:","LUCIANO","AL"],["P3:","ANDRE","JA"],["P4:","VAT 60 TRIO","JA"],["P5:","EDILL","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-05","05/12 - SAB",[["P1:","EDILL","AL/JA"],["P2:","ISRAEL","AL/JA"],["P3:","ANDRE","AL/JA"],["P4:","DUO CLASSIC ROCK","AL/JA"],["P5:","VAT 60 TRIO","AL/JA"],["P6:","LUCIANO","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-06","06/12 - DOM",[["P1:","ISRAEL","AL/JA"],["P2:","EDILL","AL/JA"],["P3:","ANDRE","AL/JA"],["P4:","VAT 60 TRIO","AL/JA"],["P5:","DUO CLASSIC ROCK","AL/JA"],["P6:","PAOLLI","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-07","07/12 - SEG",[["P1:","LUCIANO","JA"],["P2:","RICK","AL"],["P3:","ANDERSON","JA"],["P4:","ANDRE","JA"],["P5:","YGOR","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-08","08/12 - TER",[["P1:","ANDERSON","JA"],["P2:","RICK","AL"],["P3:","LUCIANO","JA"],["P4:","ANDRE","JA"],["P5:","ROBSON","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-09","09/12 - QUA",[["P1:","LUCIANO","JA"],["P2:","ANDRE","AL"],["P3:","ROBSON","JA"],["P4:","RICK","JA"],["P5:","ANDERSON","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-10","10/12 - QUI",[["P1:","ANDRE","JA"],["P2:","EDILL","AL"],["P3:","YGOR","JA"],["P4:","LUCIANO","JA"],["P5:","RICK","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-11","11/12 - SEX",[["P1:","ANDRE","JA"],["P2:","RICK","AL"],["P3:","EDILL","JA"],["P4:","VAT 60 TRIO","JA"],["P5:","LUCIANO","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-12","12/12 - SAB",[["P1:","ISRAEL","AL/JA"],["P2:","YGOR","AL/JA"],["P3:","EDILL","AL/JA"],["P4:","VAT 60 TRIO","AL/JA"],["P5:","ANDRE","AL/JA"],["P6:","LUCIANO","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-13","13/12 - DOM",[["P1:","VAT 60 TRIO","AL/JA"],["P2:","YGOR","AL/JA"],["P3:","ANDRE","AL/JA"],["P4:","EDILL","AL/JA"],["P5:","PAOLLI","AL/JA"],["P5:","MARTIN","AL"],["P6:","ISRAEL","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-14","14/12 - SEG",[["P1:","LUCIANO","JA"],["P2:","YGOR","AL"],["P3:","RICK","JA"],["P4:","ANDRE","JA"],["P5:","ANDERSON","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-15","15/12 - TER",[["P1:","LUCIANO","JA"],["P2:","ROBSON","AL"],["P3:","ANDERSON","JA"],["P4:","ANDRE","JA"],["P5:","RICK","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-16","16/12 - QUA",[["P1:","EDILL","JA"],["P2:","ANDRE","AL"],["P3:","EDILL","JA"],["P4:","DUO CLASSIC ROCK","JA"],["P5:","ROBSON","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-17","17/12 - QUI",[["P1:","ANDRE","JA"],["P2:","PAOLLI","JA"],["P3:","ISRAEL","JA"],["P4:","EDILL","JA"],["P5:","DUO CLASSIC ROCK","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-18","18/12 - SEX",[["P1:","DUO CLASSIC ROCK","JA"],["P2:","EDILL","JA"],["P3:","ANDRE","JA"],["P4:","VAT 60 TRIO","JA"],["P5:","YGOR","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-19","19/12 - SAB",[["P1:","EDILL","AL/JA"],["P2:","ISRAEL","AL/JA"],["P3:","ANDRE","JA"],["P3:","YGOR","AL"],["P4:","DUO CLASSIC ROCK","AL/JA"],["P5:","VAT 60 TRIO","AL/JA"],["P6:","YGOR","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-20","20/12 - DOM",[["P1:","ANDRE","AL/JA"],["P2:","PAOLLI","AL"],["P2:","YGOR","JA"],["P3:","EDILL","AL/JA"],["P4:","VAT 60 TRIO","AL/JA"],["P5:","DUO CLASSIC ROCK","AL/JA"],["P6:","DOUGLAS","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-21","21/12 - SEG",[["P1:","YGOR","JA"],["P2:","PAOLLI","AL"],["P3:","ANDERSON","JA"],["P4:","ANDRE","JA"],["P5:","ISRAEL","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-22","22/12 - TER",[["P1:","PAOLLI","JA"],["P2:","RICK","AL"],["P3:","ROBSON","JA"],["P4:","ANDRE","JA"],["P5:","ANDERSON","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-23","23/12 - QUA",[["P1:","YGOR","JA"],["P2:","ANDRE","AL"],["P3:","EDILL","JA"],["P4:","ROBSON","JA"],["P5:","ISRAEL","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-24","24/12 - QUI",[["P1:","YGOR","AL"],["P2:","ISRAEL","AL"],["P3:","MARTIN","AL"],["P4:","DOUGLAS","AL"],["P5:","PAOLLI","AL"],["P6:","ESCOLHA","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-25","25/12 - SEX",[["P1:","ESCOLHA","JA"],["P2:","ESCOLHA","AL"],["P3:","ESCOLHA","JA"],["P4:","ESCOLHA","JA"],["P5:","ESCOLHA","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-26","26/12 - SAB",[["P1:","VAT 60 TRIO","AL/JA"],["P2:","EDILL","AL/JA"],["P3:","ANDRE","AL/JA"],["P4:","YGOR","AL/JA"],["P5:","PAOLLI","AL/JA"],["P6:","MARTIN","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-27","27/12 - DOM",[["P1:","LUCIANO","AL/JA"],["P2:","PAOLLI","AL/JA"],["P3:","ANDRE","AL/JA"],["P4:","VAT 60 TRIO","AL/JA"],["P5:","EDILL","AL/JA"],["P6:","YGOR","AL"],["P7:","ESCOLHA","AL/JA"],["P8:","ESCOLHA","AL/JA"],["P9:","ESCOLHA","AL/JA"],["P10:","ESCOLHA","AL/JA"],["P11:","ESCOLHA","AL/JA"],["P12:","ESCOLHA","AL/JA"]]],
+["2026-12-28","28/12 - SEG",[["P1:","ANDERSON","JA"],["P2:","ISRAEL","AL"],["P3:","LUCIANO","JA"],["P4:","ANDRE","JA"],["P5:","ANDERSON","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-29","29/12 - TER",[["P1:","MARTIN","JA"],["P2:","ROBSON","AL"],["P3:","ANDERSON","JA"],["P4:","ANDRE","JA"],["P5:","PAOLLI","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-30","30/12 - QUA",[["P1:","ROBSON","JA"],["P2:","ANDRE","AL"],["P3:","EDILL","JA"],["P4:","YGOR","JA"],["P5:","ISRAEL","JA"],["P6:","ESCOLHA","JA"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]],
+["2026-12-31","31/12 - QUI",[["P1:","PAOLLI","AL"],["P2:","ISRAEL","AL"],["P3:","DOUGLAS","AL"],["P4:","MARTIN","AL"],["P5:","FELIPE DUO","AL"],["P6:","ESCOLHA","AL"],["P7:","ESCOLHA","JA"],["P8:","ESCOLHA","JA"],["P9:","ESCOLHA","JA"],["P10:","ESCOLHA","JA"],["P11:","ESCOLHA","JA"],["P12:","ESCOLHA","AL"]]]
+]];
 var artistas=[]; var casas={}; var todosDados={}; var pagos={}; var caches={};
 var mesAtual="DEZ/2026"; var paginaAtual=1;
 var KEY="ESTAGEFLOW_V31_RESTAURADO";
@@ -108,7 +151,6 @@ function contarShows(obj){var c=0;if(!obj)return 0;for(var mes in obj){var md=ob
 function tentarParse(txt){var cur=txt;for(var i=0;i<3;i++){if(typeof cur==='string'){try{cur=JSON.parse(cur);}catch(e){break;}}else break;}return cur;}
 function mesDeData(dataISO){var p=dataISO.split('-');var m=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"][parseInt(p[1])-1];return m+"/"+p[0];}
 function converterFormatoAntigo(o){
-  // Formato BKPRSTAGE: {MUSICOS:[...], DIAS:[[data,label,[[P1:,nome,turno],...]],...], CACHES:{...}}
   if(!o||!o.DIAS) return null;
   var dados={}; var arts=[]; var cach=o.CACHES||{};
   o.MUSICOS.forEach(function(n){arts.push({nome:n,cache:cach[n]||300});});
@@ -117,24 +159,33 @@ function converterFormatoAntigo(o){
     if(!dados[mes]) dados[mes]={};
     if(!dados[mes][dia]) dados[mes][dia]={};
     entry[2].forEach(function(slot){
-      var pLabel=slot[0].replace(':',''); // P1
-      var nome=slot[1]; var turno=slot[2]||"AL";
+      var pLabel=slot[0].replace(':',''); var nome=slot[1]; var turno=slot[2]||"AL";
       if(nome==="ESCOLHA") nome="";
-      // Se tem duplicata P5, P3 etc no mesmo dia (ex 13/12 tem 2x P5), guarda o segundo num slot livre
-      if(dados[mes][dia][pLabel]&&dados[mes][dia][pLabel].nome&&nome){
-        for(var q=7;q<=12;q++){if(!dados[mes][dia]['P'+q]||!dados[mes][dia]['P'+q].nome){pLabel='P'+q;break;}}
-      }
+      if(dados[mes][dia][pLabel]&&dados[mes][dia][pLabel].nome&&nome){for(var q=7;q<=12;q++){if(!dados[mes][dia]['P'+q]||!dados[mes][dia]['P'+q].nome){pLabel='P'+q;break;}}}
       dados[mes][dia][pLabel]={nome:nome,turno:turno};
     });
   });
   return {dados:dados, artistas:arts, caches:cach};
+}
+function mesclarBackup(forcar){
+  var ext=converterFormatoAntigo(BACKUP);
+  if(!ext) return 0;
+  var novos=0;
+  for(var mes in ext.dados){if(!todosDados[mes])todosDados[mes]={};for(var d in ext.dados[mes]){if(!todosDados[mes][d])todosDados[mes][d]={};for(var p in ext.dados[mes][d]){var v=ext.dados[mes][d][p];if(v&&v.nome&& (forcar || !todosDados[mes][d][p] || !todosDados[mes][d][p].nome)){todosDados[mes][d][p]=v;novos++;}}}}
+  ext.artistas.forEach(function(a){if(!artistas.find(x=>x.nome==a.nome))artistas.push(a);});
+  caches=ext.caches;
+  return novos;
+}
+function restaurarBackup(){
+  var n=mesclarBackup(true);
+  forcarSalvar();renderGrade();preencherMusicos();renderFin();
+  alert('✅ RESTAURADO! '+n+' shows do backup colocados de volta. Total agora: '+contarShows(todosDados)+' shows. DEZEMBRO tá aqui!');
 }
 function extrair(o){
   if(!o) return null;
   if(o.DIAS) return converterFormatoAntigo(o);
   if(o.todosDados) return {dados:o.todosDados, artistas:o.artistas, casas:o.casas, pagos:o.pagos};
   if(o.dados) return {dados:o.dados, artistas:o.artistas, casas:o.casas, pagos:o.pagos};
-  // BACKUP_TUDO: procura dentro
   if(typeof o==='object'){var melhor=null,maior=-1;for(var k in o){var cand=extrair(tentarParse(o[k]));if(cand){var c=contarShows(cand.dados);if(c>maior){maior=c;melhor=cand;}}}return melhor;}
   return null;
 }
@@ -146,8 +197,10 @@ function carregar(){
   if(!artistas||artistas.length==0) artistas=[{nome:"ANDRE",cache:300}];
   if(!casas||!casas.P1){casas={};for(var p=1;p<=12;p++)casas['P'+p]='P'+p;}
   for(var m=0;m<MESES.length;m++){var mes=MESES[m];if(!todosDados[mes])todosDados[mes]={};for(var d=1;d<=31;d++){if(!todosDados[mes][d])todosDados[mes][d]={};for(var pp=1;pp<=12;pp++){var k='P'+pp;if(!todosDados[mes][d][k])todosDados[mes][d][k]={nome:"",turno:"AL"};}}}
-  for(var mes2 in todosDados){for(var d2 in todosDados[mes2]){var dia=todosDados[mes2][d2];if(dia['P5_12']&&dia['P5_12'].nome&&!dia['P5'].nome)dia['P5']=dia['P5_12'];if(dia['P4_2']&&dia['P4_2'].nome&&!dia['P4'].nome)dia['P4']=dia['P4_2'];delete dia['P5_12'];delete dia['P4_2'];}}
-  if(maior>0) document.getElementById('avisoRec').innerText='✅ V33 FINAL - '+maior+' SHOWS CARREGADOS - Importe o BKPRSTAGE pra trazer DEZEMBRO';
+  // SEMPRE mescla o backup embutido - só completa o que tá vazio, nunca apaga
+  var novos=mesclarBackup(false);
+  if(novos>0) document.getElementById('avisoRec').innerText='✅ V34 - RESTAUREI '+novos+' SHOWS DO BACKUP - DEZEMBRO DE VOLTA - Total: '+contarShows(todosDados)+' shows';
+  else document.getElementById('avisoRec').innerText='✅ V34 FINAL - '+contarShows(todosDados)+' SHOWS CARREGADOS - DEZEMBRO DENTRO';
   montarMeses();
 }
 function montarMeses(){var s=document.getElementById('selMes');s.innerHTML=MESES.map(m=>'<option value="'+m+'" '+(m==mesAtual?'selected':'')+'>'+m+'</option>').join('');}
@@ -158,7 +211,7 @@ function irHoje(){mesAtual="DEZ/2026";document.getElementById('selMes').value=me
 function irPagina(p){paginaAtual=p;atualizarPaginas();renderGrade();}
 function atualizarPaginas(){document.querySelectorAll('#paginas button').forEach((b,i)=>{b.classList.toggle('ativo',i+1==paginaAtual);});}
 function faixasPagina(){if(paginaAtual==1)return [1,8];if(paginaAtual==2)return [9,16];if(paginaAtual==3)return [17,24];return [25,31];}
-function forcarSalvar(){var s=JSON.stringify({todosDados:todosDados,artistas:artistas,casas:casas,pagos:pagos,mesAtual:mesAtual,caches:caches});localStorage.setItem(KEY,s);localStorage.setItem(KEY+"_BKP",s);var c=contarShows(todosDados);document.getElementById('topZ').innerText=c+" FIXOS";document.getElementById('infoBar').innerText=c+" SHOWS • "+mesAtual+" • PÁG "+paginaAtual+" • V33 FINAL - 4 COLUNAS • NÃO APAGA";}
+function forcarSalvar(){var s=JSON.stringify({todosDados:todosDados,artistas:artistas,casas:casas,pagos:pagos,mesAtual:mesAtual,caches:caches});localStorage.setItem(KEY,s);localStorage.setItem(KEY+"_BKP",s);var c=contarShows(todosDados);document.getElementById('topZ').innerText=c+" FIXOS";document.getElementById('infoBar').innerText=c+" SHOWS • "+mesAtual+" • PÁG "+paginaAtual+" • V34 FINAL - 4 COLUNAS • DEZEMBRO DENTRO";}
 function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('fundo').classList.add('show');}
 function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('fundo').classList.remove('show');}
 function go(id){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('show'));document.getElementById('sec-'+id).classList.add('show');if(id=='grade')renderGrade();if(id=='fin'){preencherMusicos();renderFin();}if(id=='plan')renderPlan();if(id=='art')renderArt();if(id=='casa')renderCasa();}
@@ -202,7 +255,7 @@ function renderArt(){document.getElementById('lArt').innerHTML=artistas.map((a,i
 function renderCasa(){var h='';for(var p=1;p<=12;p++){var k='P'+p;h+='<div style="display:flex;gap:4px;margin-top:4px;font-size:9px"><b>'+k+'</b><input id="casa_'+k+'" value="'+(casas[k]||k)+'" style="flex:1;padding:6px;border:1px solid #ccc;border-radius:4px"><button onclick="saveCasas()" style="background:#22C55E;padding:6px 10px;border:none;border-radius:4px;font-weight:900">OK</button></div>';}document.getElementById('fCasa').innerHTML=h;}
 function saveCasas(){for(var p=1;p<=12;p++){var el=document.getElementById('casa_P'+p);if(el)casas['P'+p]=el.value.toUpperCase();}forcarSalvar();renderGrade();alert('Nomes das casas salvos!');}
 function zerarMesAtual(){if(confirm("Zerar SÓ "+mesAtual+"? Outros meses não apagam!")){for(var d=1;d<=31;d++)for(var p=1;p<=12;p++)todosDados[mesAtual][d]['P'+p]={nome:"",turno:"AL"};forcarSalvar();renderGrade();}}
-function exportar(){forcarSalvar();var blob=new Blob([localStorage.getItem(KEY)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ESTAGEFLOW_V33_FINAL.json';a.click();}
+function exportar(){forcarSalvar();var blob=new Blob([localStorage.getItem(KEY)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ESTAGEFLOW_V34_FINAL.json';a.click();}
 function importarBackup(e){
   var f=e.target.files[0];if(!f)return;
   var r=new FileReader();
@@ -210,19 +263,14 @@ function importarBackup(e){
     try{
       var parsed=tentarParse(ev.target.result);
       var ext=extrair(parsed);
-      if(!ext||!ext.dados){alert('Não achei shows nesse arquivo. Me manda ele aqui que eu olho. Seus shows continuam salvos.');return;}
+      if(!ext||!ext.dados){alert('Não achei shows nesse arquivo. Seus shows continuam salvos.');return;}
       var c=contarShows(ext.dados);
-      if(c==0){alert('Arquivo vazio.');return;}
-      if(!confirm('Achei '+c+' shows nesse arquivo (inclui DEZEMBRO TODO). Quer MESCLAR? Só completa os dias vazios, não apaga nada que já tem.'))return;
-      var novos=0;
-      for(var mes in ext.dados){if(!todosDados[mes])todosDados[mes]={};for(var d in ext.dados[mes]){if(!todosDados[mes][d])todosDados[mes][d]={};for(var p in ext.dados[mes][d]){var v=ext.dados[mes][d][p];if(v&&v.nome&&(!todosDados[mes][d][p]||!todosDados[mes][d][p].nome)){todosDados[mes][d][p]=v;novos++;}}}}
-      if(ext.artistas&&ext.artistas.length>0){ext.artistas.forEach(function(a){if(!artistas.find(x=>x.nome==a.nome))artistas.push(a);});}
-      if(ext.caches)caches=ext.caches;
-      // Vai direto pra dezembro pra você ver
+      if(!confirm('Achei '+c+' shows. Mesclar? Só completa o que tá vazio.'))return;
+      for(var mes in ext.dados){if(!todosDados[mes])todosDados[mes]={};for(var d in ext.dados[mes]){if(!todosDados[mes][d])todosDados[mes][d]={};for(var p in ext.dados[mes][d]){var v=ext.dados[mes][d][p];if(v&&v.nome&&(!todosDados[mes][d][p]||!todosDados[mes][d][p].nome)){todosDados[mes][d][p]=v;}}}}
       mesAtual="DEZ/2026";document.getElementById('selMes').value=mesAtual;paginaAtual=1;atualizarPaginas();
       forcarSalvar();montarMeses();renderGrade();preencherMusicos();renderFin();
-      alert('✅ PRONTO! '+novos+' shows novos completados. Total agora: '+contarShows(todosDados)+' shows. Já abri DEZEMBRO pra você conferir!');
-    }catch(err){alert('Erro ao ler. Me manda o arquivo aqui. Seus shows continuam salvos.');}
+      alert('✅ PRONTO! Total agora: '+contarShows(todosDados)+' shows.');
+    }catch(err){alert('Erro ao ler. Seus shows continuam salvos.');}
   };
   r.readAsText(f);
 }
